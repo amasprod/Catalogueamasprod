@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Amasprod Catalogue</title>
+    <style>
+        body{ background:linear-gradient(to bottom,#000,#0b0b0b,#111); color:white; font-family:Arial, sans-serif; margin:0; overflow-x: hidden; }
+        header{ padding:15px; text-align:center; background:linear-gradient(to bottom,#000,#111); position:sticky; top:0; z-index:10; border-bottom: 1px solid #222; }
+        #search{ width:90%; padding:12px; border:none; border-radius:8px; background:#1a1a1a; color:white; margin-top:10px; outline: none; }
+        
+        /* SECTIONS ACCUEIL */
+        .section { margin-top: 20px; }
+        .section h2{ margin-left:15px; display:flex; justify-content:space-between; align-items: center; padding-right:15px; font-size: 1rem; text-transform: uppercase; }
+        .section h2 span { font-size: 11px; color: #e50914; cursor: pointer; font-weight: bold; }
+
+        .row{ display:flex; overflow-x:auto; gap:12px; padding:10px 15px; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
+        .row::-webkit-scrollbar { display: none; }
+        
+        /* CARTES AVEC TAILLE FIXE POUR ÉVITER LE BLOCAGE DU SCROLL */
+        .card{ 
+            position:relative; 
+            min-width:110px; 
+            width: 110px; 
+            height: 160px; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            background: #1a1a1a; 
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+        .card img{ width: 110px; height: 160px; border-radius:8px; object-fit:cover; display: block; background: #222; }
+        .title{ position:absolute; bottom:0; width:100%; font-size:10px; background:linear-gradient(to top,rgba(0,0,0,0.95),transparent); padding:10px 5px; border-radius:0 0 8px 8px; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .badge{ position:absolute; top:5px; left:5px; background:red; padding:2px 6px; font-size:9px; font-weight:bold; border-radius:3px; z-index: 2; }
+
+        /* SLIDER NOUVEAUTÉS AVEC TAILLE FIXE */
+        .newSlider { display: flex; gap: 12px; padding: 10px 15px; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
+        .newCard { 
+            min-width: 85%; 
+            width: 85%; 
+            position: relative; 
+            border-radius: 12px; 
+            overflow: hidden; 
+            height: 180px; 
+            flex-shrink: 0; 
+            background: #1a1a1a; 
+        }
+        .newCard img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* PAGES OVERLAYS */
+        #detailPage, #seeAllPage { 
+            display:none; padding:15px; height: 100vh; background: #000; position: fixed; top: 0; left: 0; width: 100%; z-index: 100; 
+            overflow-y: auto; -webkit-overflow-scrolling: touch; box-sizing: border-box;
+        }
+
+        .back-link { cursor: pointer; color: #e50914; margin-bottom: 20px; font-weight: bold; display: inline-block; padding: 10px 0; text-transform: uppercase; font-size: 13px; }
+        .poster-detail { width: 160px; border-radius: 10px; margin: 0 auto 15px; display: block; box-shadow: 0 5px 20px rgba(0,0,0,0.8); }
+        iframe { width: 100%; height: 220px; border: none; border-radius: 10px; background: #1a1a1a; margin-top: 10px; }
+        
+        .whatsappBtn { display: block; width: 100%; padding: 16px; background: #25D366; text-align: center; border-radius: 10px; margin: 25px 0; color: white; font-weight: bold; text-decoration: none; box-sizing: border-box; font-size: 15px; }
+        
+        .seeAllGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding-bottom: 50px; }
+        .seeAllGrid .card { min-width: auto; width: 100%; }
+        .seeAllGrid .card img { width: 100%; height: auto; aspect-ratio: 2/3; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h2 style="margin:0">🎬 Amasprod Catalogue</h2>
+    <p style="font-size:11px;color:#bbb;margin:5px 0">Séries à _75F_ / saison • Films dès _25F_</p>
+    <input id="search" placeholder="🔍 Rechercher un film, série, animé...">
+</header>
+
+<div id="homePage">
+    <div class="section">
+        <h2>À l'affiche</h2>
+        <div class="newSlider" id="newSlider"></div>
+    </div>
+
+    <div class="section">
+        <h2>Films <span onclick="seeAll('Film')">VOIR TOUT</span></h2>
+        <div class="row" id="films"></div>
+    </div>
+
+    <div class="section">
+        <h2>Séries <span onclick="seeAll('Serie')">VOIR TOUT</span></h2>
+        <div class="row" id="series"></div>
+    </div>
+
+    <div class="section">
+        <h2>Kdrama <span onclick="seeAll('Kdrama')">VOIR TOUT</span></h2>
+        <div class="row" id="kdrama"></div>
+    </div>
+
+    <div class="section">
+        <h2>Animés <span onclick="seeAll('Anime')">VOIR TOUT</span></h2>
+        <div class="row" id="anime"></div>
+    </div>
+</div>
+
+<div id="detailPage">
+    <span class="back-link" onclick="goBack()">← RETOUR</span>
+    <img id="posterDetail" class="poster-detail">
+    <iframe id="trailerFrame" allow="autoplay" allowfullscreen></iframe>
+    <h2 id="titleDetail" style="margin-top:20px; color: #e50914;"></h2>
+    <p id="resumeDetail" style="color: #ccc; line-height: 1.6; font-size: 14px;"></p>
+    <a id="whatsappLink" class="whatsappBtn" target="_blank">📲 COMMANDER SUR WHATSAPP</a>
+</div>
+
+<div id="seeAllPage">
+    <span class="back-link" onclick="backToHome()">← RETOUR ACCUEIL</span>
+    <h2 id="seeAllTitle" style="margin-bottom:20px; border-left: 4px solid #e50914; padding-left: 10px;"></h2>
+    <div class="seeAllGrid" id="seeAllGrid"></div>
+</div>
+
+<script>
+const apiKey = "352d33d9a12172787bac58075809a686";
+const WHATSAPP_NUMBER = "2290166994254";
+let catalog = [];
+let scrollInterval;
+
+async function fetchTMDB(title, cat) {
+    const type = (cat === "Film") ? "movie" : "tv";
+    const url = `https://api.themoviedb.org/3/search/${type}?api_key=${apiKey}&query=${encodeURIComponent(title)}&language=fr-FR`;
+    try {
+        const res = await fetch(url);
+        const data = await res.json();
+        return data.results && data.results.length > 0 ? data.results[0] : null;
+    } catch(e) { return null; }
+}
+
+async function loadData() {
+    try {
+        const res = await fetch('data.json');
+        catalog = res.ok ? await res.json() : (JSON.parse(localStorage.getItem("amasprodCatalog")) || []);
+    } catch (e) {
+        catalog = JSON.parse(localStorage.getItem("amasprodCatalog")) || [];
+    }
+    render();
+}
+
+async function render() {
+    const ids = ['films', 'series', 'kdrama', 'anime', 'newSlider'];
+    ids.forEach(id => { if(document.getElementById(id)) document.getElementById(id).innerHTML = ""; });
+
+    for(let item of catalog) {
+        if (!item.tmdbData) {
+            item.tmdbData = await fetchTMDB(item.title, item.cat);
+        }
+
+        const posterUrl = item.tmdbData?.poster_path 
+            ? "https://image.tmdb.org/t/p/w500" + item.tmdbData.poster_path 
+            : (item.image || 'https://via.placeholder.com/110x160?text=Affiche');
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+            ${item.new ? '<div class="badge">NEW</div>' : ''}
+            <img src="${posterUrl}" loading="lazy" onerror="this.src='https://via.placeholder.com/110x160?text=Amasprod'">
+            <div class="title">${item.title}</div>
+        `;
+        card.onclick = () => openDetail(item);
+
+        if (item.cat === "Film") films.appendChild(card);
+        else if (item.cat === "Serie") series.appendChild(card);
+        else if (item.cat === "Kdrama") kdrama.appendChild(card);
+        else if (item.cat === "Anime") anime.appendChild(card);
+
+        if (item.new && newSlider) {
+            const nCard = document.createElement("div");
+            nCard.className = "newCard";
+            nCard.innerHTML = `<img src="${posterUrl}" onerror="this.src='https://via.placeholder.com/110x180?text=Amasprod'"><div class="title" style="font-size:14px; padding:15px">${item.title}</div>`;
+            nCard.onclick = () => openDetail(item);
+            newSlider.appendChild(nCard);
+        }
+    }
+    setTimeout(startAutoScroll, 1500);
+}
+
+function startAutoScroll() {
+    const slider = document.getElementById('newSlider');
+    if (!slider || slider.children.length < 2) return;
+
+    if(scrollInterval) clearInterval(scrollInterval);
+
+    scrollInterval = setInterval(() => {
+        const scrollStep = (slider.clientWidth * 0.85) + 12;
+        if (slider.scrollLeft + slider.clientWidth >= slider.scrollWidth - 25) {
+            slider.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+            slider.scrollBy({ left: scrollStep, behavior: 'smooth' });
+        }
+    }, 4000);
+}
+
+async function openDetail(item) {
+    document.getElementById("homePage").style.display = "none";
+    document.getElementById("seeAllPage").style.display = "none";
+    document.getElementById("detailPage").style.display = "block";
+    document.getElementById("detailPage").scrollTop = 0;
+
+    const img = item.tmdbData?.poster_path ? "https://image.tmdb.org/t/p/w500" + item.tmdbData.poster_path : item.image;
+    document.getElementById("posterDetail").src = img;
+    document.getElementById("titleDetail").innerText = item.title;
+    document.getElementById("resumeDetail").innerText = item.tmdbData?.overview || "Résumé non disponible.";
+
+    document.getElementById("whatsappLink").href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Salut Amasprod, je veux : "+item.title)}`;
+
+    const frame = document.getElementById("trailerFrame");
+    if (item.youtube) {
+        const id = item.youtube.includes('v=') ? item.youtube.split('v=')[1].split('&')[0] : item.youtube.split('/').pop();
+        frame.src = `https://www.youtube.com/embed/${id}`;
+    } else if (item.tmdbData) {
+        const type = (item.cat === "Film") ? "movie" : "tv";
+        fetch(`https://api.themoviedb.org/3/${type}/${item.tmdbData.id}/videos?api_key=${apiKey}&language=fr-FR`)
+        .then(r => r.json()).then(d => {
+            const t = d.results.find(v => v.site === "YouTube" && (v.type === "Trailer" || v.type === "Teaser"));
+            frame.src = t ? `https://www.youtube.com/embed/${t.key}` : "";
+        });
+    } else { frame.src = ""; }
+}
+
+function goBack() {
+    document.getElementById("detailPage").style.display = "none";
+    document.getElementById("homePage").style.display = "block";
+    document.getElementById("trailerFrame").src = "";
+}
+
+function backToHome() {
+    document.getElementById("seeAllPage").style.display = "none";
+    document.getElementById("homePage").style.display = "block";
+}
+
+function seeAll(cat) {
+    const grid = document.getElementById("seeAllGrid");
+    grid.innerHTML = "";
+    document.getElementById("seeAllTitle").innerText = cat + "S";
+    
+    catalog.filter(i => i.cat === cat).forEach(item => {
+        const img = item.tmdbData?.poster_path ? "https://image.tmdb.org/t/p/w500" + item.tmdbData.poster_path : item.image;
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `<img src="${img}" onerror="this.src='https://via.placeholder.com/110x160?text=Amasprod'"><div class="title">${item.title}</div>`;
+        card.onclick = () => openDetail(item);
+        grid.appendChild(card);
+    });
+
+    document.getElementById("homePage").style.display = "none";
+    document.getElementById("seeAllPage").style.display = "block";
+    document.getElementById("seeAllPage").scrollTop = 0;
+}
+
+document.getElementById("search").oninput = function() {
+    const v = this.value.toLowerCase();
+    document.querySelectorAll("#homePage .card").forEach(c => {
+        c.style.display = c.innerText.toLowerCase().includes(v) ? "block" : "none";
+    });
+};
+
+loadData();
+</script>
+</body>
+</html>
